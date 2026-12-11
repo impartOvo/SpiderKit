@@ -1,0 +1,46 @@
+{
+  "scope": {
+    "https://quotes.toscrape.com": [
+      "/js",
+      "/static/jquery.js"
+    ]
+  },
+  "seeds": [
+    "https://quotes.toscrape.com/js/"
+  ],
+  "rules": [
+    {
+      "path": "/js",
+      "format": "html",
+      "rows": ".quote",
+      "fields": {
+        "text": {
+          "css": ".text"
+        },
+        "author": {
+          "css": ".author"
+        }
+      },
+      "key": "text",
+      "required": [
+        "text",
+        "author"
+      ],
+      "follow": "li.next a",
+      "render": {
+        "wait_for": ".quote .text",
+        "timeout_seconds": 14,
+        "script_paths": [
+          "/static/jquery.js"
+        ]
+      }
+    }
+  ],
+  "concurrency": 1,
+  "min_interval": 1.5,
+  "max_requests": 6,
+  "max_depth": 1,
+  "max_redirects": 1,
+  "timeout_seconds": 8,
+  "max_body_bytes": 1048576
+}

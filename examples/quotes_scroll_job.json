@@ -1,0 +1,54 @@
+{
+  "scope": {
+    "https://quotes.toscrape.com": [
+      "/scroll",
+      "/static/jquery.js",
+      "/api/quotes"
+    ]
+  },
+  "seeds": [
+    "https://quotes.toscrape.com/scroll"
+  ],
+  "rules": [
+    {
+      "path": "/scroll",
+      "format": "html",
+      "rows": ".quote",
+      "fields": {
+        "text": {
+          "css": ".text"
+        },
+        "author": {
+          "css": ".author"
+        }
+      },
+      "key": "text",
+      "required": [
+        "text",
+        "author"
+      ],
+      "render": {
+        "wait_for": ".quote .text",
+        "timeout_seconds": 12,
+        "script_paths": [
+          "/static/jquery.js"
+        ],
+        "json_pagination": {
+          "path": "/api/quotes",
+          "query_key": "page",
+          "page_field": "page",
+          "items_field": "quotes",
+          "has_next_field": "has_next",
+          "max_pages": 2
+        }
+      }
+    }
+  ],
+  "concurrency": 1,
+  "min_interval": 1.5,
+  "max_requests": 4,
+  "max_depth": 0,
+  "max_redirects": 1,
+  "timeout_seconds": 8,
+  "max_body_bytes": 1048576
+}

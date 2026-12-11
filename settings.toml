@@ -1,0 +1,52 @@
+# ============================================================
+#  SpiderKit 配置
+#  优先级：本文件 > 环境变量 > 代码默认值
+# ============================================================
+
+log_level = "INFO"
+
+# ------------------------------------------------------------ 抓取层
+[fetch]
+# 普通 HTTP 客户端按顺序尝试，明确的访问拒绝和限流保留失败状态。
+chain = ["httpx", "requests", "stdlib"]
+verify_ssl = true
+
+# ------------------------------------------------------------ 引擎
+[engine]
+concurrency = 8             # 并发 worker 数
+per_domain_delay = 1.0      # 同域名两次请求最小间隔（秒）
+jitter = 0.3                # 间隔随机抖动，避免整齐的机器人节奏
+timeout = 20.0
+retry = 2                   # 暂时性网络错误重试次数
+retry_backoff = 1.5         # 指数退避底数
+max_depth = 3               # 最大翻页深度（0 = 只抓种子页）
+max_urls = 0                # 接收上限，0 = 不限；SQLite 按当前 Spider 在本库累计
+
+# ⚠️ 未实现：下面的开关目前是空的，代码里没有任何 robots.txt 读取逻辑。
+#    保持 false 是诚实的默认值，别改成 true 让人误以为已经生效。
+respect_robots = false
+
+user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+accept_language = "zh-CN,zh;q=0.9,en;q=0.8"
+
+# 按域名单独放宽/收紧
+[engine.per_domain_override]
+# "example.com" = 3.0
+
+# ------------------------------------------------------------ 代理
+[proxy]
+enable = false
+pool = []
+mode = "per_request"        # per_request | per_domain | sticky
+
+# ------------------------------------------------------------ 去重
+[dedup]
+backend = "sqlite"          # memory | sqlite | redis
+path = "data/dedup.db"
+
+# ------------------------------------------------------------ 输出
+[output]
+pipeline = "jsonl"          # jsonl | csv | sqlite | stdout | 用 + 串联，如 "jsonl+sqlite"
+dir = "data/out"
+database = "data/items.db"
+flush_every = 100
